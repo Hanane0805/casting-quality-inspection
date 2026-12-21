@@ -1,0 +1,12 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9
+python-multipart==0.0.34
+paho-mqtt==2.2.0
+httpx==0.29.0
+PyYAML==6.0.4
+opencv-python-headless
+numpy
+anomalib==2.7.1
+ultralytics==8.4.221

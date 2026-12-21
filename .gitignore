@@ -1,0 +1,9 @@
+.env
+models/*
+!models/.gitkeep
+data/*
+!data/demo/.gitkeep
+mlflow/
+__pycache__/
+*.pyc
+.pytest_cache/

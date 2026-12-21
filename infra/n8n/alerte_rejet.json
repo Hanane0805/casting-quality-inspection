@@ -1,0 +1,63 @@
+{
+  "name": "Alerte qualité - inspection fonderie",
+  "nodes": [
+    {
+      "parameters": {
+        "topics": [
+          "line1/alert"
+        ],
+        "options": {}
+      },
+      "id": "mqtt-alerte-rejet",
+      "name": "MQTT line1/alert",
+      "type": "n8n-nodes-base.mqttTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "notesInFlow": true,
+      "notes": "Créer les identifiants MQTT : hôte « mosquitto », port 1883, utilisateur et mot de passe de votre fichier .env."
+    },
+    {
+      "parameters": {
+        "fromEmail": "qualite@entreprise.fr",
+        "toEmail": "responsable.qualite@entreprise.fr",
+        "subject": "Alerte qualité - ligne 1",
+        "emailType": "text",
+        "text": "Alerte qualité reçue par MQTT (sujet line1/alert) :\n{{ $json.payload }}",
+        "options": {}
+      },
+      "id": "email-alerte",
+      "name": "E-mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "notesInFlow": true,
+      "notes": "Remplacer les adresses et créer les identifiants SMTP de votre messagerie."
+    }
+  ],
+  "connections": {
+    "MQTT line1/alert": {
+      "main": [
+        [
+          {
+            "node": "E-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
