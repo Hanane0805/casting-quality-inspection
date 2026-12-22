@@ -1,0 +1,7 @@
+patchcore_bas: 1.5315929412841798
+patchcore_haut: 1.5547892332077027
+yolo_bas: 0.35734465718269337
+yolo_haut: 0.5502752304077148
+patchcore_image_size: 256
+yolo_imgsz: 320
+yolo_conf_min: 0.05

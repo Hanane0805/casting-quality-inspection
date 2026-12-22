@@ -1,0 +1,7 @@
+KIT DE DÉMONSTRATION (pas un modèle de production)
+Construit le 2026-12-19 01:18 par tools/make_demo_models.py
+Images : 57 de /home/z/my-project/work/casting-mod/casting-quality-inspection/data/demo
+Backbone PatchCore : wide_resnet50_2, couches ['layer2', 'layer3']
+YOLO11n : 12 époques, pseudo-annotations des cartes d'anomalie, classe « defaut »
+Décisions sur les images de démonstration : {'CONFORME': 32, 'A_VERIFIER': 12, 'REJET': 13}
+Temps d'inférence moyen sur la machine de construction : 464 ms
