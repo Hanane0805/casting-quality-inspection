@@ -1,7 +1,7 @@
 # Inspection visuelle IA des pièces de fonderie
 
 > Projet académique : *AI-Based Visual Quality Inspection & Automated Defect Detection*
-> Auteur : _votre nom_ · Établissement : _votre établissement_ · Année : 2026
+
 
 Application locale : PatchCore (anomalies) + YOLO11 (défauts localisés) → décision CONFORME / À VÉRIFIER / REJET,
 enregistrement PostgreSQL, alertes MQTT + n8n, rapports par lot rédigés par un LLM local, tableau de bord Streamlit.
