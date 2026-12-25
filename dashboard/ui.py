@@ -41,10 +41,12 @@ CSS = """
 
 /* ---------- en-tête de page ---------- */
 .qv-header {display: flex; justify-content: space-between; align-items: flex-end; gap: .6rem 1.5rem; flex-wrap: wrap;
-    padding: .1rem .1rem 1rem; margin-bottom: .5rem; border-bottom: 1px solid rgba(148,163,184,.14);}
-.qv-eyebrow {font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #38bdf8; font-weight: 600;}
-.qv-title {font-size: 2rem; font-weight: 700; color: #f8fafc; line-height: 1.15; margin-top: .1rem;}
-.qv-subtitle {color: #94a3b8; font-size: .95rem; margin-top: .2rem; max-width: 62ch;}
+    padding: .9rem 1.15rem .95rem; margin-bottom: .9rem; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(56,189,248,.10), rgba(15,23,42,.65) 55%);
+    border: 1px solid rgba(148,163,184,.16);}
+.qv-eyebrow {font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #38bdf8; font-weight: 700;}
+.qv-title {font-size: 1.95rem; font-weight: 750; color: #f8fafc; line-height: 1.15; margin-top: .14rem; letter-spacing: -.015em;}
+.qv-subtitle {color: #a3b3c6; font-size: .92rem; margin-top: .24rem; max-width: 65ch;}
 .qv-chips {display: flex; gap: .5rem; flex-wrap: wrap; padding-bottom: .3rem;}
 .qv-chip {display: inline-flex; align-items: center; gap: .45rem; padding: 4px 11px; border-radius: 999px;
     font-size: .78rem; font-weight: 600; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.04);
@@ -71,16 +73,22 @@ CSS = """
 .qv-section-sub {font-size: .85rem; color: #9dadc2;}
 
 /* ---------- cartes indicateurs : rangées toujours pleines, quelle que soit la largeur ---------- */
-.qv-kpi-row {display: flex; flex-wrap: wrap; gap: 14px; margin: .2rem 0 .9rem;}
-.qv-kpi {position: relative; flex: 1 1 176px; min-width: 0; padding: 15px 18px 13px 20px; border-radius: 14px; overflow: hidden;
-    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.07);}
+.qv-kpi-row {display: flex; flex-wrap: wrap; gap: 14px; margin: .35rem 0 1.05rem;}
+.qv-kpi {position: relative; flex: 1 1 176px; min-width: 0; padding: 16px 18px 14px 20px; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(145deg, rgba(30,41,59,.72), rgba(15,23,42,.82));
+    border: 1px solid rgba(148,163,184,.16);
+    box-shadow: 0 8px 22px rgba(2,6,23,.28);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;}
+.qv-kpi:hover {transform: translateY(-2px); border-color: rgba(56,189,248,.35); box-shadow: 0 12px 28px rgba(2,6,23,.38);}
 .qv-kpi::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #64748b;}
-.qv-kpi.qv-ok::before {background: #34d399;} .qv-kpi.qv-warn::before {background: #fbbf24;}
-.qv-kpi.qv-crit::before {background: #fb7185;} .qv-kpi.qv-info::before {background: #38bdf8;}
-.qv-kpi-label {font-size: .82rem; color: #a3b3c6; font-weight: 500;}
-.qv-kpi-value {font-size: 2rem; font-weight: 700; color: #f8fafc; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums;
-    white-space: nowrap;}
-.qv-kpi-foot {font-size: .78rem; color: #8b9bb0; margin-top: 4px;}
+.qv-kpi.qv-ok::before {background: #34d399; box-shadow: 0 0 10px rgba(52,211,153,.45);}
+.qv-kpi.qv-warn::before {background: #fbbf24; box-shadow: 0 0 10px rgba(251,191,36,.45);}
+.qv-kpi.qv-crit::before {background: #fb7185; box-shadow: 0 0 10px rgba(251,113,133,.45);}
+.qv-kpi.qv-info::before {background: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,.45);}
+.qv-kpi-label {font-size: .8rem; color: #a8b7cb; font-weight: 600; letter-spacing: .02em; text-transform: uppercase;}
+.qv-kpi-value {font-size: 2.05rem; font-weight: 750; color: #f8fafc; line-height: 1.18; margin-top: 4px; font-variant-numeric: tabular-nums;
+    white-space: nowrap; letter-spacing: -.015em;}
+.qv-kpi-foot {font-size: .78rem; color: #8fa0b5; margin-top: 5px;}
 
 /* ---------- pastilles et jauges ---------- */
 .qv-pill {display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; white-space: nowrap;}
@@ -97,9 +105,11 @@ CSS = """
 .qv-fill.qv-ok {background: #34d399;} .qv-fill.qv-warn {background: #fbbf24;} .qv-fill.qv-crit {background: #fb7185;}
 
 /* ---------- cartes de contenu ---------- */
-[class*="st-key-qv-card"] {border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(255,255,255,.025);
-    padding: 14px 18px 4px; margin-bottom: .8rem;}
-[class*="st-key-qv-card"] img {border-radius: 10px; border: 1px solid rgba(255,255,255,.10); background: #060a12;}
+[class*="st-key-qv-card"] {border: 1px solid rgba(148,163,184,.16); border-radius: 16px;
+    background: linear-gradient(180deg, rgba(30,41,59,.42), rgba(15,23,42,.52));
+    box-shadow: 0 8px 24px rgba(2,6,23,.26);
+    padding: 16px 20px 8px; margin-bottom: .9rem;}
+[class*="st-key-qv-card"] img {border-radius: 10px; border: 1px solid rgba(148,163,184,.18); background: #060a12;}
 .qv-side-title {font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #8b9bb0; font-weight: 600; margin-bottom: 6px;}
 .qv-side-row {display: flex; align-items: center; gap: .5rem; padding: 2px 0; color: #cbd5e1;}
 .qv-side-row::before {content: ""; width: 7px; height: 7px; border-radius: 50%; background: #64748b; flex: none;}

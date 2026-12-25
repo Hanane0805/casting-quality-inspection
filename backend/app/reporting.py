@@ -95,26 +95,127 @@ def llm_summary(s: dict, settings) -> str | None:
 
 
 def render_html(s: dict, summary: str, source: str) -> str:
-    rows = "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in s["defect_types"].items()) \
-        or "<tr><td colspan='2'>Aucun défaut localisé</td></tr>"
-    label = "rédigé par le LLM local, chiffres contrôlés" if source == "llm" else "modèle de texte fixe"
-    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<title>Rapport qualité {html.escape(s['batch_id'])}</title>
-<style>body{{font-family:Arial,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}}
-table{{border-collapse:collapse;width:100%;margin:1rem 0}}td,th{{border:1px solid #ccc;padding:.4rem .6rem;text-align:left}}
-.note{{color:#666;font-size:.85rem}}</style></head><body>
-<h1>Rapport qualité : lot {html.escape(s['batch_id'])}</h1>
-<p class="note">Généré le {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC</p>
-<table><tr><th>Indicateur</th><th>Valeur</th></tr>
-<tr><td>Pièces inspectées</td><td>{s['total']}</td></tr>
-<tr><td>Pièces rejetées (décision finale)</td><td>{s['rejected']}</td></tr>
-<tr><td>Taux de rebut</td><td>{s['defect_rate_pct']} %</td></tr>
-<tr><td>Pièces signalées à vérifier</td><td>{s['to_check']}</td></tr>
-<tr><td>Encore en attente de l'opérateur</td><td>{s['pending']}</td></tr>
-<tr><td>Décisions corrigées par l'opérateur</td><td>{s['corrected']}</td></tr></table>
-<h2>Défauts localisés par type</h2><table><tr><th>Type</th><th>Nombre</th></tr>{rows}</table>
-<h2>Commentaire</h2><p>{html.escape(summary)}</p>
-<p class="note">Commentaire : {label}. Les causes évoquées sont des hypothèses à vérifier.</p></body></html>"""
+    rows = "".join(
+        f"<tr><td>{html.escape(k)}</td><td class='num'><strong>{v}</strong></td></tr>"
+        for k, v in s["defect_types"].items()
+    ) or "<tr><td colspan='2' class='muted'>Aucun défaut localisé sur ce lot.</td></tr>"
+    is_llm = source == "llm"
+    label = "Rédigé par le LLM local (Ollama), chiffres contrôlés" if is_llm else "Modèle de texte déterministe (fallback)"
+    badge_cls = "badge-ok" if is_llm else "badge-warn"
+    rate = float(s["defect_rate_pct"])
+    rate_cls = "crit" if rate >= 20 else ("warn" if rate >= 10 else "ok")
+    stamp = datetime.now(timezone.utc).strftime("%d/%m/%Y à %H:%M UTC")
+    return f"""<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport qualité — {html.escape(s['batch_id'])}</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px 16px; line-height: 1.5;
+  }}
+  .sheet {{
+    max-width: 820px; margin: 0 auto; background: #ffffff; border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .08); overflow: hidden; border: 1px solid #e2e8f0;
+  }}
+  .hero {{
+    background: linear-gradient(135deg, #0b1220 0%, #1e293b 70%, #0369a1 100%);
+    color: #f8fafc; padding: 28px 32px; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }}
+  .eyebrow {{ font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #7dd3fc; font-weight: 700; }}
+  .hero h1 {{ margin: 6px 0 4px; font-size: 26px; letter-spacing: -.015em; }}
+  .hero .meta {{ font-size: 13px; color: #cbd5e1; }}
+  .badge {{
+    display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 11.5px;
+    font-weight: 700; background: rgba(56, 189, 248, .18); color: #bae6fd; border: 1px solid rgba(56, 189, 248, .35);
+  }}
+  .badge-ok {{ background: #dcfce7; color: #166534; border: 1px solid #86efac; }}
+  .badge-warn {{ background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }}
+  .body {{ padding: 28px 32px 32px; }}
+  .kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }}
+  .kpi {{
+    border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #f8fafc;
+    border-top: 3px solid #0284c7;
+  }}
+  .kpi.crit {{ border-top-color: #e11d48; }}
+  .kpi.warn {{ border-top-color: #d97706; }}
+  .kpi.ok {{ border-top-color: #059669; }}
+  .kpi .lbl {{ font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 600; }}
+  .kpi .val {{ font-size: 24px; font-weight: 800; color: #0f172a; margin-top: 4px; }}
+  h2 {{
+    font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: #0f172a;
+    margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0;
+  }}
+  table {{ width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 13.5px; }}
+  th {{ background: #f1f5f9; color: #334155; text-align: left; padding: 9px 12px; font-weight: 700; border-bottom: 2px solid #cbd5e1; }}
+  td {{ padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }}
+  tr:nth-child(even) td {{ background: #f8fafc; }}
+  td.num, th.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+  .muted {{ color: #64748b; font-style: italic; }}
+  .summary {{
+    background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7;
+    border-radius: 10px; padding: 14px 18px; font-size: 14px; color: #0f172a;
+  }}
+  .footer {{
+    margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; color: #64748b;
+  }}
+  @media (max-width: 640px) {{ .kpis {{ grid-template-columns: repeat(2, 1fr); }} }}
+  @media print {{ body {{ background: #fff; padding: 0; }} .sheet {{ box-shadow: none; border: none; }} }}
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Contrôle qualité · Fonderie IA</div>
+        <h1>Lot {html.escape(s['batch_id'])}</h1>
+        <div class="meta">Rapport généré le {stamp}</div>
+      </div>
+      <span class="badge">PatchCore + YOLO11</span>
+    </div>
+    <div class="body">
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Inspectées</div><div class="val">{s['total']}</div></div>
+        <div class="kpi crit"><div class="lbl">Rejets</div><div class="val">{s['rejected']}</div></div>
+        <div class="kpi {rate_cls}"><div class="lbl">Taux de rebut</div><div class="val">{s['defect_rate_pct']} %</div></div>
+        <div class="kpi warn"><div class="lbl">À vérifier</div><div class="val">{s['to_check']}</div></div>
+      </div>
+
+      <h2>Indicateurs détaillés</h2>
+      <table>
+        <thead><tr><th>Indicateur</th><th class="num">Valeur</th></tr></thead>
+        <tbody>
+          <tr><td>Pièces inspectées</td><td class="num"><strong>{s['total']}</strong></td></tr>
+          <tr><td>Pièces rejetées (décision finale)</td><td class="num"><strong>{s['rejected']}</strong></td></tr>
+          <tr><td>Taux de rebut</td><td class="num"><strong>{s['defect_rate_pct']} %</strong></td></tr>
+          <tr><td>Pièces signalées à vérifier</td><td class="num"><strong>{s['to_check']}</strong></td></tr>
+          <tr><td>En attente de décision opérateur</td><td class="num"><strong>{s['pending']}</strong></td></tr>
+          <tr><td>Décisions corrigées par l'opérateur</td><td class="num"><strong>{s['corrected']}</strong></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Défauts localisés par type (YOLO11)</h2>
+      <table>
+        <thead><tr><th>Type de défaut</th><th class="num">Occurrences</th></tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+
+      <h2>Commentaire de synthèse</h2>
+      <div class="summary">{html.escape(summary)}</div>
+
+      <div class="footer">
+        <span class="badge {badge_cls}">{label}</span>
+        <span>Les causes possibles évoquées constituent des hypothèses à vérifier sur ligne.</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>"""
 
 
 def generate_report(db: Session, report_id: int, settings) -> None:
