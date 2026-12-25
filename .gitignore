@@ -1,0 +1,6 @@
+data/demo/*
+!data/demo/.gitkeep
+__pycache__/
+*.pyc
+.env
+*.mp4
