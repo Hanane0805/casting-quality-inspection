@@ -26,12 +26,10 @@ Ce projet utilise des jeux de données publics. Merci à leurs auteurs.
   Elles ne sont pas redistribuées dans ce dépôt.
 
 **2. casing_defect_detection (version 2)**
-- Auteur : _NOM_DU_PROPRIÉTAIRE_ (Roboflow Universe)
-- Source : _COLLEZ_ICI_L_URL_ROBOFLOW_
-- Licence : _COLLEZ_ICI_LA_LICENCE_
-- Utilisation : entraînement de YOLO11n pour localiser les défauts. Les classes ont été regroupées
-  (BlowHoles et Blowholes fusionnées, CastingProduct ignorée).
-
+- Auteur : detect casting defect (Roboflow Universe)
+- Source : https://universe.roboflow.com/detect-casting-defect/casing_defect_detection
+- Licence : CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- Utilisation : entraînement de YOLO11n pour localiser les défauts. Les classes ont été regroupées (BlowHoles et Blowholes fusionnées, CastingProduct ignorée).
 ## Sommaire
 1. [Prérequis](#1-prérequis)
 2. [Démarrer](#2-démarrer)
