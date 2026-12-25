@@ -13,6 +13,14 @@ Simulateur ──MQTT──▶ API FastAPI ──▶ PostgreSQL
 Tableau de bord ◀─────┘            MLflow : suivi des entraînements
 ```
 
+## Répartition des rôles
+
+| Membre | Rôle | Travail (IA + Backend/Frontend + Déploiement) | Dossiers principaux |
+|---|---|---|---|
+| **Morakib Hanane** (A) | Vision par ordinateur et modèles (Core IA) | Collecte et annotation des photos, entraînement de PatchCore et YOLO11, réglage des seuils de détection et mesure des performances (mAP, F1, matrice de confusion) | `backend/app/vision.py`, `notebooks/`, `models/` |
+| **Lagmihi Hafsa** (B) | Backend, pipeline IA et automatisation (Full-Stack + MLOps) | **IA :** intégration de l'inférence dans l'API, logique de rapport par lot et suivi des métriques.<br>**Frontend :** page de monitoring technique, simulateur ou vue des alertes et des logs.<br>**Déploiement :** configuration des services backend, MQTT, workflows n8n, base de données PostgreSQL et tests d'intégration | `backend/app/` (autres fichiers), `simulator/`, `infra/`, partie monitoring de `dashboard/` |
+| **Farid Farchi** (C) | IA explicable et évaluation, interface et déploiement (Full-Stack + AI/DevOps) | **IA :** visualisation des prédictions (boîtes YOLO, cartes thermiques PatchCore) et collecte du retour de l'opérateur pour améliorer les futurs modèles (réentraînement, faux positifs).<br>**Frontend :** interface principale, fiche de revue de l'opérateur et graphiques de performance.<br>**Déploiement :** orchestration globale avec Docker Compose, variables d'environnement et rédaction du guide d'utilisation (`README.md`) | `dashboard/` (interface principale), `docker-compose.yml`, `.env.example`, `README.md` |
+
 ## Attribution des données
 
 Ce projet utilise des jeux de données publics. Merci à leurs auteurs.
@@ -185,11 +193,6 @@ disjointes (l'exclusion se fait par nom de fichier) : les chiffres sont probable
 - Akcay et al., *Anomalib: A Deep Learning Library for Anomaly Detection*, 2022.
 - Jocher et Qiu, *Ultralytics YOLO11*, 2024.
 
-### 7.5 Licence du projet
-Ce projet est réalisé à des fins **académiques et non commerciales**. Le code écrit pour ce projet peut être réutilisé
-pour l'apprentissage, sous réserve de respecter les licences de la section 7.2 (en particulier AGPL-3.0 pour Ultralytics) et
-celles des données (section 7.1). Aucune garantie : ne pas utiliser en production industrielle sans validation.
-Si vous publiez le dépôt, ajoutez un fichier `LICENSE` qui correspond à votre choix.
 
 ## 8. Tests
 ```bash
@@ -201,17 +204,16 @@ Les tests utilisent SQLite par défaut ; avec la variable `DATABASE_URL` ils s'e
 Ils sont ignorés si `models/` est vide.
 
 ## 9. Limites connues
-- **Prétraitement :** aucun CLAHE ni filtre n'est appliqué (le cahier des charges le prévoyait) : les modèles ont été
+- **Prétraitement :** aucun CLAHE ni filtre n'est appliqué : les modèles ont été
   entraînés sur les images brutes, en ajouter changerait les scores.
 - **Temps de réponse :** la cible de 300 ms a été mesurée avec un GPU (≈ 30 ms). Sur le CPU de Docker, PatchCore
-  (wide_resnet50_2) sera plus lent : mesurez-le avec la page Statistiques (moyenne et p95) et notez-le dans le rapport.
+  (wide_resnet50_2) sera plus lent : mesurez-le avec la page Statistiques (moyenne et p95) .
 - **YOLO :** mAP@50 de 0,55 (cible 0,85) ; les classes `scratch` et `moulddefect` sont mal détectées.
 - **Rapport LLM :** les chiffres sont calculés en SQL. Si le texte du LLM contient un chiffre absent de la base, ou si
-  Ollama est indisponible, un texte fixe est utilisé (indiqué dans le rapport).
+  Ollama est indisponible, un texte fixe est utilisé .
 - **Sécurité :** clé API simple, MQTT avec mot de passe, ports publiés uniquement sur `127.0.0.1`. Pas de HTTPS ni de
   comptes utilisateurs : ne pas exposer tel quel sur Internet.
-- **MLflow :** affiche les paramètres et métriques si vous copiez `mlflow.db` de Drive dans `mlflow/` ; les artefacts
-  pointent vers les chemins Drive d'origine.
+
 - **Données :** un seul type de pièce (pompe submersible) ; les modèles ne se généralisent pas à d'autres pièces sans réentraînement.
 
 ## 10. Dépannage
